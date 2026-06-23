@@ -1,0 +1,45 @@
+services:
+  # 1. Node.js Backend API Server
+  - type: web
+    name: blox-fruits-backend
+    env: node
+    rootDir: backend
+    buildCommand: npm install && npm run build --prefix ../frontend
+    startCommand: node server.js
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 5000
+      - key: MONGODB_URI
+        sync: false # User will input their MongoDB Atlas URI during setup
+      - key: GATEWAY_SECRET_KEY
+        generateValue: true # Generates a secure gateway handshake key automatically
+      - key: JWT_SECRET
+        generateValue: true # Generates a secure JWT secret key automatically
+      - key: JWT_REFRESH_SECRET
+        generateValue: true # Generates a secure JWT refresh secret key automatically
+      - key: REGISTRATION_CODE
+        value: admin123
+
+  # 2. Go Relay API Service
+  - type: web
+    name: blox-fruits-go-relay
+    env: go
+    rootDir: go-gateway
+    buildCommand: go build -o go-gateway main.go
+    startCommand: ./go-gateway
+    envVars:
+      - key: PORT
+        value: 10000
+      - key: BACKEND_URL
+        fromService:
+          name: blox-fruits-backend
+          type: web
+          property: host
+      - key: GATEWAY_SECRET_KEY
+        fromService:
+          name: blox-fruits-backend
+          type: web
+          property: envVar
+          envVarName: GATEWAY_SECRET_KEY
