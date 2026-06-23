@@ -28,7 +28,7 @@ export default defineConfig({
         changeOrigin: true,
         ws: true,
         configure: (proxy) => {
-          proxy.on('error', (err) => {
+          proxy.on('error', () => {
             // Suppress websocket proxy errors to prevent ECONNABORTED terminal spam
           });
         }
